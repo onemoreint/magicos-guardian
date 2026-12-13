@@ -1,77 +1,77 @@
 package com.onemoreint.magicosguardian
 
-import android.app.*
-import android.content.Intent
-import android.os.Build
-import android.os.IBinder
-import android.os.PowerManager
+import android.app.job.*
+import android.content.Context
+import android.content.ComponentName
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
-import androidx.core.app.NotificationCompat
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
+import android.os.PersistableBundle
 
-/** A bounded sampling test: expected ticks vs actual ticks during a foreground service run. */
-class BenchmarkService : Service() {
-    private val worker = Executors.newSingleThreadScheduledExecutor()
-    private var wakeLock: PowerManager.WakeLock? = null
+internal fun Context.results() = getSharedPreferences("measurements", Context.MODE_PRIVATE)
+internal fun Context.scheduler() = getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+internal const val JOB = 73
+
+// All transitions run on the main looper. A stale callback cannot finish a new test.
+internal object Probe : Runnable {
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var app: Context
     private var start = 0L
-    private var samples = 0
-    private val interval = 5_000L
-    private val duration = 60_000L
+    private var slot = -1
+    var active = false
+        private set
 
-    override fun onCreate() {
-        super.onCreate()
-        val channel = NotificationChannel(CHANNEL, "Guardian diagnostics", NotificationManager.IMPORTANCE_LOW)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == STOP) { finish(); return START_NOT_STICKY }
-        if (start != 0L) return START_NOT_STICKY
+    fun begin(context: Context) {
+        if (active) return
+        app = context.applicationContext
         start = SystemClock.elapsedRealtime()
-        startForeground(42, notice("Measuring background reliability"))
-        val pm = getSystemService(POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MagicOSGuardian:Benchmark")
-        wakeLock?.acquire(65_000L)
-        worker.scheduleAtFixedRate({
-            val elapsed = SystemClock.elapsedRealtime() - start
-            if (elapsed <= duration) samples++
-            if (elapsed >= duration) finish()
-        }, 0, interval, TimeUnit.MILLISECONDS)
-        return START_NOT_STICKY
+        slot = -1
+        active = true
+        app.results().edit().putString("state", "running").putInt("count", 0).apply()
+        run()
     }
 
-    private fun finish() {
-        if (start == 0L) return
+    override fun run() {
+        if (!active) return
         val elapsed = SystemClock.elapsedRealtime() - start
-        val expected = (elapsed.coerceAtMost(duration) / interval).toInt() + 1
-        getSharedPreferences("guardian", MODE_PRIVATE).edit()
-            .putInt("actual", samples)
-            .putInt("expected", expected)
-            .putLong("timestamp", System.currentTimeMillis())
-            .apply()
-        start = 0
-        wakeLock?.let { if (it.isHeld) it.release() }
-        worker.shutdownNow()
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        val next = sampleSlot(elapsed)
+        val prefs = app.results()
+        if (next > slot) {
+            slot = next
+            prefs.edit().putInt("count", prefs.getInt("count", 0) + 1).apply()
+        }
+        if (elapsed >= 60000) stop("done")
+        else handler.postDelayed(this, 5000 - elapsed % 5000)
     }
 
-    override fun onDestroy() {
-        if (start != 0L) finish()
-        super.onDestroy()
+    fun stop(state: String = "cancel") {
+        if (!active) return
+        active = false
+        handler.removeCallbacks(this)
+        app.results().edit().putString("state", state)
+            .putLong("elapsed", SystemClock.elapsedRealtime() - start).apply()
     }
-    override fun onBind(intent: Intent?): IBinder? = null
+}
 
-    private fun notice(text: String) = NotificationCompat.Builder(this, CHANNEL)
-        .setSmallIcon(android.R.drawable.ic_dialog_info)
-        .setContentTitle("MagicOS Guardian")
-        .setContentText(text)
-        .setOngoing(true)
-        .build()
+internal fun schedule(context: Context): Boolean {
+    val start = SystemClock.elapsedRealtime()
+    val job = JobInfo.Builder(JOB, ComponentName(context, BenchmarkService::class.java))
+        .setMinimumLatency(WAIT)
+        .setExtras(PersistableBundle().apply { putLong("start", start) }).build()
+    if (context.scheduler().schedule(job) != JobScheduler.RESULT_SUCCESS) return false
+    context.results().edit().putLong("start", start).remove("late").apply()
+    return true
+}
 
-    companion object {
-        const val STOP = "com.onemoreint.magicosguardian.STOP"
-        private const val CHANNEL = "guardian_benchmark"
+class BenchmarkService : JobService() {
+    override fun onStartJob(params: JobParameters): Boolean {
+        val start = params.extras.getLong("start")
+        val prefs = results()
+        if (prefs.getLong("start", -1) == start) {
+            prefs.edit().remove("start")
+                .putLong("late", delayAfterMinimum(start, SystemClock.elapsedRealtime())).apply()
+        }
+        return false
     }
+    override fun onStopJob(params: JobParameters) = false
 }

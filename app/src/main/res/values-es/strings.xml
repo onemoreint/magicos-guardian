@@ -1,0 +1,27 @@
+<resources>
+    <string name="diag">Diagnóstico del sistema</string>
+    <string name="notify_label">Notificaciones</string>
+    <string name="saving">Ahorro de energía</string>
+    <string name="exempt">Excepción de optimización de batería</string>
+    <string name="restricted">Segundo plano restringido</string>
+    <string name="yes">Sí</string>
+    <string name="no">No</string>
+    <string name="app_settings">Ajustes de la app</string>
+    <string name="battery">Ajustes de batería</string>
+    <string name="pulse">01   /   Pulso del proceso</string>
+    <string name="guide">Inicia y bloquea la pantalla un minuto. Cada intervalo de cinco segundos cuenta una vez. El reposo o la carga del proceso pueden causar pérdidas.</string>
+    <string name="start_test">Iniciar prueba de 60 s</string>
+    <string name="stop_test">Cancelar</string>
+    <string name="running">Midiendo</string>
+    <string name="done">Finalizada</string>
+    <string name="cancel">Cancelada</string>
+    <string name="lost">Interrumpida</string>
+    <string name="job_title">02   /   Tarea programada</string>
+    <string name="job_help">Android puede ejecutar la tarea en cualquier momento después de 15 minutos. Vuelve para ver el retraso adicional. Una demora por sí sola no demuestra un bloqueo.</string>
+    <string name="plan">Programar prueba</string>
+    <string name="waiting">Pendiente</string>
+    <string name="late">Retraso adicional</string>
+    <string name="failed">Acción no disponible en este dispositivo</string>
+    <string name="wipe">Borrar resultados locales</string>
+    <string name="local">Solo Guardian  ·  Sin conexión  ·  José Lugo</string>
+</resources>

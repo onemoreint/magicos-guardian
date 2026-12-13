@@ -1,0 +1,27 @@
+<resources>
+    <string name="diag">System checks</string>
+    <string name="notify_label">Notifications</string>
+    <string name="saving">Power saver</string>
+    <string name="exempt">Exempt from battery optimization</string>
+    <string name="restricted">Background restricted</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="app_settings">App settings</string>
+    <string name="battery">Battery settings</string>
+    <string name="pulse">01   /   Process pulse</string>
+    <string name="guide">Start and lock the screen for one minute. Each five-second window counts once. Sleep or a busy process may cause gaps.</string>
+    <string name="start_test">Start 60 s test</string>
+    <string name="stop_test">Cancel</string>
+    <string name="running">Sampling</string>
+    <string name="done">Finished</string>
+    <string name="cancel">Cancelled</string>
+    <string name="lost">Interrupted</string>
+    <string name="job_title">02   /   Scheduled work</string>
+    <string name="job_help">Android may run this task any time after 15 minutes. Return later to see the extra delay. A delay alone does not prove blocking.</string>
+    <string name="plan">Schedule test</string>
+    <string name="waiting">Pending</string>
+    <string name="late">Extra delay</string>
+    <string name="failed">Action unavailable on this device</string>
+    <string name="wipe">Clear local results</string>
+    <string name="local">Guardian only  ·  Offline  ·  José Lugo</string>
+</resources>

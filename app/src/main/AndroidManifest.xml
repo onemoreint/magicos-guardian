@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <application
+        android:icon="@drawable/guardian"
+        android:usesCleartextTraffic="false"
         android:allowBackup="false"
         android:label="MagicOS Guardian"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@android:style/Theme.Material.NoActionBar"
         android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -17,6 +15,6 @@
         </activity>
         <service android:name=".BenchmarkService"
             android:exported="false"
-            android:foregroundServiceType="dataSync"/>
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
     </application>
 </manifest>

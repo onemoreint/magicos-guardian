@@ -1,0 +1,27 @@
+<resources>
+    <string name="diag">系统诊断</string>
+    <string name="notify_label">通知</string>
+    <string name="saving">省电模式</string>
+    <string name="exempt">已豁免电池优化</string>
+    <string name="restricted">后台受限</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="app_settings">应用设置</string>
+    <string name="battery">电池设置</string>
+    <string name="pulse">01   /   进程心跳</string>
+    <string name="guide">启动后锁屏一分钟。每五秒最多计一次。休眠或进程繁忙可能造成漏采。</string>
+    <string name="start_test">启动 60 秒测试</string>
+    <string name="stop_test">取消</string>
+    <string name="running">采样中</string>
+    <string name="done">已完成</string>
+    <string name="cancel">已取消</string>
+    <string name="lost">已中断</string>
+    <string name="job_title">02   /   定时任务</string>
+    <string name="job_help">Android 可在 15 分钟后随时执行任务。稍后返回查看额外延迟。延迟本身不能证明任务被阻止。</string>
+    <string name="plan">安排测试</string>
+    <string name="waiting">等待中</string>
+    <string name="late">额外延迟</string>
+    <string name="failed">此设备无法执行此操作</string>
+    <string name="wipe">清除本地结果</string>
+    <string name="local">仅检测 Guardian  ·  离线  ·  José Lugo</string>
+</resources>
