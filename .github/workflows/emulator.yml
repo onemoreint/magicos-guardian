@@ -1,0 +1,54 @@
+name: Emulator
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/emulator.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+          cache-read-only: true
+      - name: Prepare API 35
+        run: |
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "$image" "emulator"
+          echo no | avdmanager create avd -n guardian -k "$image" --device pixel_6
+          sudo chown "$USER" /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd guardian -no-window -noaudio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          echo $! > emulator.pid
+      - run: gradle :app:assembleDebug
+      - name: Install, launch and inspect dashboard
+        run: |
+          timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          adb shell am start -W -n com.onemoreint.magicosguardian/.MainActivity
+          sleep 5
+          adb shell uiautomator dump /sdcard/view.xml
+          adb pull /sdcard/view.xml
+          adb exec-out screencap -p > dashboard.png
+          grep -q 'System checks' view.xml
+          grep -q 'Process pulse' view.xml
+          adb shell pidof com.onemoreint.magicosguardian
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: emulator-evidence
+          path: |
+            dashboard.png
+            view.xml
+            emulator.log
