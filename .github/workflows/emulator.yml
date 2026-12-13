@@ -31,8 +31,10 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd guardian -no-window -noaudio -no-boot-anim -no-snapshot -gpu swiftshader -accel on > emulator.log 2>&1 </dev/null &
           echo $! > emulator.pid
       - name: Fetch public preview
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL 'https://github.com/onemoreint/magicos-guardian/releases/download/v0.1.0-preview.1/MagicOS-Guardian-0.1.0-preview.1.apk' -o preview.apk
+          curl -fsSL --retry 2 --retry-all-errors 'https://github.com/onemoreint/magicos-guardian/releases/download/v0.1.0-preview.1/MagicOS-Guardian-0.1.0-preview.1.apk' -o preview.apk || gh release download v0.1.0-preview.1 -p '*.apk' -O preview.apk
           echo '312aacb23194c1120f747fba26b84881423ffa9cc49acece078bf7ae12913f28  preview.apk' | sha256sum -c -
       - name: Install, launch and inspect dashboard
         run: |
