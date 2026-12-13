@@ -1,0 +1,80 @@
+name: Preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.repository == 'onemoreint/magicos-guardian'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleRelease -PguardianPreview=true
+      - name: Sign isolated disposable preview and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          export PREVIEW_PASS=$(openssl rand -hex 32)
+          keytool -genkeypair -alias preview -keyalg RSA -keysize 3072 -validity 3650 -keystore "$tmp/key.p12" -storetype PKCS12 -storepass:env PREVIEW_PASS -dname "CN=MagicOS Guardian Disposable Preview"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir out
+          apk=out/MagicOS-Guardian-0.1.0-preview.1.apk
+          "$tools/apksigner" sign --ks "$tmp/key.p12" --ks-pass env:PREVIEW_PASS --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
+          unset PREVIEW_PASS
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee out/certificate.txt
+          "$tools/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='com.onemoreint.magicosguardian.preview' versionCode='1' versionName='0.1.0-preview.1'" badging.txt
+          if grep -E 'application-debuggable|android.permission.(INTERNET|WAKE_LOCK|FOREGROUND_SERVICE)' badging.txt; then exit 1; fi
+          "$tools/zipalign" -c 4 "$apk"
+          cd out
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: preview
+          path: |
+            out/*.apk
+            out/SHA256SUMS
+            out/certificate.txt
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download verified output from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n preview
+          sha256sum -c SHA256SUMS
+      - name: Publish once and verify public downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=v0.1.0-preview.1
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MagicOS Guardian 0.1.0 · Preview 1" --notes "Versión experimental de José Lugo para Android 8+. Identificador independiente .preview y firma de un solo uso. No admite actualizaciones sobre esta instalación. Guarda tus resultados antes de desinstalar. Pendiente de validación física en HONOR. No es la versión estable. / Disposable preview with a separate package and one-time signing key. No in-place updates. Physical HONOR testing pending." *.apk SHA256SUMS certificate.txt
+          mkdir verify
+          cd verify
+          for file in MagicOS-Guardian-0.1.0-preview.1.apk SHA256SUMS certificate.txt; do
+            curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file" -o "$file"
+            cmp "../$file" "$file"
+          done
+          sha256sum -c SHA256SUMS
