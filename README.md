@@ -10,9 +10,13 @@ Android 8+ · Kotlin · Jetpack Compose · Español / English / Português / 简
 
 [Versiones](https://github.com/onemoreint/magicos-guardian/releases) · [Pruebas](TESTING.md) · [Privacidad](SECURITY.md) · [Distribución](distribution/README.md)
 
-## [Descargar Preview 1 para Android](https://github.com/onemoreint/magicos-guardian/releases/download/v0.1.0-preview.1/MagicOS-Guardian-0.1.0-preview.1.apk)
+## [Descargar Preview 2 para Android](https://github.com/onemoreint/magicos-guardian/releases/download/v0.1.0-preview.2/MagicOS-Guardian-0.1.0-preview.2.apk)
 
-[Certificado y SHA-256](https://github.com/onemoreint/magicos-guardian/releases/tag/v0.1.0-preview.1) · Paquete separado `.preview` con clave desechable. Sin actualización directa. Conserva tus resultados antes de desinstalar. Pendiente de pruebas en un HONOR físico. El código de main puede incluir cambios posteriores a esta descarga.
+[Certificado y SHA-256](https://github.com/onemoreint/magicos-guardian/releases/tag/v0.1.0-preview.2) · Paquete separado `.preview` con clave desechable. Sin actualización directa. Conserva tus resultados antes de desinstalar. Pendiente de pruebas en un HONOR físico. El código de main puede incluir cambios posteriores a esta descarga.
+
+<img src="docs/dashboard.png" alt="MagicOS Guardian en un emulador Android 15" width="300">
+
+[Informe de verificación](VALIDATION.md)
 
 ## Dos pruebas complementarias
 
