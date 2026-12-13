@@ -15,7 +15,7 @@ internal const val JOB = 73
 // All transitions run on the main looper. A stale callback cannot finish a new test.
 internal object Probe : Runnable {
     private val handler = Handler(Looper.getMainLooper())
-    private lateinit var app: Context
+    private lateinit var prefs: android.content.SharedPreferences
     private var start = 0L
     private var slot = -1
     var active = false
@@ -23,11 +23,11 @@ internal object Probe : Runnable {
 
     fun begin(context: Context) {
         if (active) return
-        app = context.applicationContext
+        prefs = context.applicationContext.results()
         start = SystemClock.elapsedRealtime()
         slot = -1
         active = true
-        app.results().edit().putString("state", "running").putInt("count", 0).apply()
+        prefs.edit().putString("state", "running").putInt("count", 0).apply()
         run()
     }
 
@@ -35,7 +35,6 @@ internal object Probe : Runnable {
         if (!active) return
         val elapsed = SystemClock.elapsedRealtime() - start
         val next = sampleSlot(elapsed)
-        val prefs = app.results()
         if (next > slot) {
             slot = next
             prefs.edit().putInt("count", prefs.getInt("count", 0) + 1).apply()
@@ -48,7 +47,7 @@ internal object Probe : Runnable {
         if (!active) return
         active = false
         handler.removeCallbacks(this)
-        app.results().edit().putString("state", state)
+        prefs.edit().putString("state", state)
             .putLong("elapsed", SystemClock.elapsedRealtime() - start).apply()
     }
 }
