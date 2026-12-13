@@ -1,0 +1,1 @@
+Measure 12 sampling windows over one minute and schedule an Android job with a 15-minute minimum delay. Results stay on your device. Guardian measures only itself.

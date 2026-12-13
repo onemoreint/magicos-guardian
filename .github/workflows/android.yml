@@ -17,9 +17,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
-      - run: gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug --stacktrace
+      - run: gradle --version
+      - run: gradle :app:testDebugUnitTest --stacktrace --console=plain
+      - run: gradle :app:assembleDebug :app:assembleRelease --stacktrace --console=plain
+      - name: Verify debug signature and inspect release manifest
+        run: |
+          set -eu
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump permissions "$apk" | tee permissions.txt
+          if grep -E 'android.permission.(INTERNET|WAKE_LOCK|FOREGROUND_SERVICE|POST_NOTIFICATIONS|READ_CONTACTS|ACCESS_FINE_LOCATION)' permissions.txt; then exit 1; fi
+      - run: gradle :app:lintDebug --stacktrace --console=plain
       - uses: actions/upload-artifact@v6
         with:
           name: guardian-build
-          path: app/build/outputs/apk/*/*.apk
+          path: |
+            app/build/outputs/apk/*/*.apk
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/lint-results-debug.txt
+            permissions.txt
           if-no-files-found: error

@@ -1,0 +1,22 @@
+Categories:
+  - System
+License: Apache-2.0
+AuthorName: José Lugo
+SourceCode: https://github.com/onemoreint/magicos-guardian
+IssueTracker: https://github.com/onemoreint/magicos-guardian/issues
+
+RepoType: git
+Repo: https://github.com/onemoreint/magicos-guardian.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

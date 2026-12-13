@@ -1,0 +1,1 @@
+Mide 12 intervalos durante un minuto y programa una tarea con un mínimo de 15 minutos. Guardian solo mide su propio proceso. Los resultados quedan en tu dispositivo.

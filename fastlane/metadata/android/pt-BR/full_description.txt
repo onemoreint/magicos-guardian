@@ -1,0 +1,1 @@
+Meça 12 intervalos em um minuto e agende uma tarefa com espera mínima de 15 minutos. O Guardian mede apenas o próprio processo e salva os resultados no aparelho.
