@@ -28,7 +28,7 @@ jobs:
           for file in ['README.md','docs/index.html','distribution/README.md']:
               body=pathlib.Path(file).read_text()
               urls.update(re.findall(r'https://[^\s)"<>]+',body))
-          for url in sorted(urls):
+          for url in sorted({u.rstrip('.') for u in urls}):
               subprocess.run(['curl','--retry','2','-fsSL','-o','/dev/null','-w','%{http_code} '+url+'\\n',url],check=True)
           PY
           google-chrome --headless --disable-gpu --window-size=390,1280 --screenshot=mobile.png "file://$PWD/docs/index.html"
