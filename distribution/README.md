@@ -2,7 +2,7 @@
 
 Package com.onemoreint.magicosguardian · minSdk 26 · Apache-2.0 · José Lugo.
 
-These are drafts. Publish and verify the signed release before requesting inclusion. Capture screenshots from a real build without personal data for fastlane/metadata/android/<locale>/images/phoneScreenshots.
+These are drafts. Never submit the one-time .preview package. Check https://izzyondroid.org/docs/general/AppInclusionPolicy/ before submission. Publish and verify the signed release before requesting inclusion. Capture screenshots from a real build without personal data for fastlane/metadata/android/<locale>/images/phoneScreenshots.
 
 ## F-Droid
 
@@ -10,7 +10,7 @@ Copy the YAML into metadata/ in a checkout of fdroiddata. Replace the tag with t
 
 ## IzzyOnDroid
 
-Submit to https://gitlab.com/IzzyOnDroid/repo/-/issues after verifying the permanent APK asset, license, metadata, scanner findings, size and certificate. Include the following text with the actual release link and SHA-256 certificate fingerprint.
+Submit to the app request tracker linked from https://izzyondroid.org/contact/ after verifying the permanent APK asset, license, metadata, scanner findings, size and certificate. Include the following text with the actual release link and SHA-256 certificate fingerprint.
 
 > MagicOS Guardian is an independent offline diagnostic for Android 8+ by José Lugo. It samples its own process and measures Android scheduling delays without root, ads or trackers. Package com.onemoreint.magicosguardian. Source and localized metadata at https://github.com/onemoreint/magicos-guardian. Apache-2.0.
 
