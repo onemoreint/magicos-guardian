@@ -1,5 +1,8 @@
 package com.onemoreint.magicosguardian
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import android.app.job.*
 import android.content.Context
 import android.content.ComponentName
@@ -18,7 +21,7 @@ internal object Probe : Runnable {
     private lateinit var prefs: android.content.SharedPreferences
     private var start = 0L
     private var slot = -1
-    var active = false
+    var active by mutableStateOf(false)
         private set
 
     fun begin(context: Context) {

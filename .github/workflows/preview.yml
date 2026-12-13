@@ -34,16 +34,62 @@ jobs:
           keytool -genkeypair -alias preview -keyalg RSA -keysize 3072 -validity 3650 -keystore "$tmp/key.p12" -storetype PKCS12 -storepass:env PREVIEW_PASS -dname "CN=MagicOS Guardian Disposable Preview"
           tools="$ANDROID_HOME/build-tools/35.0.0"
           mkdir out
-          apk=out/MagicOS-Guardian-0.1.0-preview.1.apk
+          apk=out/MagicOS-Guardian-0.1.0-preview.2.apk
           "$tools/apksigner" sign --ks "$tmp/key.p12" --ks-pass env:PREVIEW_PASS --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
           unset PREVIEW_PASS
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee out/certificate.txt
           "$tools/aapt" dump badging "$apk" > badging.txt
-          grep -F "package: name='com.onemoreint.magicosguardian.preview' versionCode='1' versionName='0.1.0-preview.1'" badging.txt
+          grep -F "package: name='com.onemoreint.magicosguardian.preview' versionCode='1' versionName='0.1.0-preview.2'" badging.txt
           if grep -E 'application-debuggable|android.permission.(INTERNET|WAKE_LOCK|FOREGROUND_SERVICE)' badging.txt; then exit 1; fi
           "$tools/zipalign" -c 4 "$apk"
           cd out
           sha256sum *.apk > SHA256SUMS
+      - name: Prepare API 35
+        run: |
+          image="system-images;android-35;google_apis;x86_64"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/platform-tools/adb" start-server
+          sdkmanager "$image" "emulator"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n guardian -k "$image" --device pixel_6
+          sudo chown "$USER" /dev/kvm
+          if ! test -f "$ANDROID_AVD_HOME/guardian.ini"; then
+            ini=$(find "$HOME" -name guardian.ini -print -quit)
+            cp "$ini" "$ANDROID_AVD_HOME/"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x guardian
+          nohup "$ANDROID_HOME/emulator/emulator" -avd guardian -no-window -noaudio -no-boot-anim -no-snapshot -gpu swiftshader -accel on > emulator.log 2>&1 </dev/null &
+          echo $! > emulator.pid
+      - name: Install, launch and inspect dashboard
+        run: |
+          kill -0 "$(cat emulator.pid)" || { tail -50 emulator.log; exit 1; }
+          adb devices
+          timeout 100 adb wait-for-device
+          timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do adb reconnect offline; sleep 4; done'
+          sleep 6
+          adb shell input keyevent 82
+          adb install out/*.apk
+          adb shell am start -W -n com.onemoreint.magicosguardian.preview/com.onemoreint.magicosguardian.MainActivity
+          sleep 5
+          adb shell uiautomator dump /sdcard/view.xml
+          adb pull /sdcard/view.xml
+          adb exec-out screencap -p > dashboard.png
+          grep -q 'System checks' view.xml
+          grep -q 'Process pulse' view.xml
+          adb shell pidof com.onemoreint.magicosguardian.preview
+          python3 scripts/smoke.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: emulator-evidence
+          path: |
+            *.png
+            *.xml
+            state*.txt
+            emulator.log
+
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: preview
@@ -69,11 +115,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          tag=v0.1.0-preview.1
-          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MagicOS Guardian 0.1.0 · Preview 1" --notes "Versión experimental de José Lugo para Android 8+. Identificador independiente .preview y firma de un solo uso. No admite actualizaciones sobre esta instalación. Guarda tus resultados antes de desinstalar. Pendiente de validación física en HONOR. No es la versión estable. / Disposable preview with a separate package and one-time signing key. No in-place updates. Physical HONOR testing pending." *.apk SHA256SUMS certificate.txt
+          tag=v0.1.0-preview.2
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MagicOS Guardian 0.1.0 · Preview 2" --notes "Versión experimental de José Lugo para Android 8+. Identificador independiente .preview y firma de un solo uso. No admite actualizaciones sobre esta instalación. Guarda tus resultados antes de desinstalar. Pendiente de validación física en HONOR. No es la versión estable. / Disposable preview with a separate package and one-time signing key. No in-place updates. Physical HONOR testing pending." *.apk SHA256SUMS certificate.txt
           mkdir verify
           cd verify
-          for file in MagicOS-Guardian-0.1.0-preview.1.apk SHA256SUMS certificate.txt; do
+          for file in MagicOS-Guardian-0.1.0-preview.2.apk SHA256SUMS certificate.txt; do
             curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file" -o "$file"
             cmp "../$file" "$file"
           done

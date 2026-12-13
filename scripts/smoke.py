@@ -13,11 +13,16 @@ def find(text):
     for _ in range(6):
         shell("uiautomator", "dump", "/sdcard/state.xml")
         xml = shell("cat", "/sdcard/state.xml")
+        with open("state-" + text.replace(" ", "-") + ".txt", "w") as file:
+            file.write(xml)
         for node in ET.fromstring(xml).iter("node"):
-            if text in node.get("text", ""):
+            value = node.get("text", "")
+            if value == text or value.startswith(text + " "):
                 x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
                 return (x + right) // 2, (y + bottom) // 2
-        shell("input", "swipe", 480, 1500, 480, 820, 450)
+        if "Cancel" == text and "Start 60 s test" in xml and "Sampling" in xml:
+            raise AssertionError("Start button stale")
+        shell("input", "swipe", 480, 1500, 480, 990, 450)
     raise AssertionError(text)
 
 

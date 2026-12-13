@@ -18,7 +18,7 @@ android {
             isMinifyEnabled = false
             if (providers.gradleProperty("guardianPreview").orNull == "true") {
                 applicationIdSuffix = ".preview"
-                versionNameSuffix = "-preview.1"
+                versionNameSuffix = "-preview.2"
             }
         }
     }
